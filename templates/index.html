@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NERV // EVA TITLE CARD GENERATOR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --nerv-orange: #ff8c00;
+      --nerv-amber: #e6a000;
+      --nerv-glow: #ff9500;
+      --nerv-dim: #7a4a00;
+      --nerv-dark: #3d2500;
+      --nerv-bg: #0a0a08;
+      --nerv-panel: #0d0d0a;
+      --nerv-border: #c87800;
+      --nerv-border-dim: #5a3800;
+      --nerv-green: #00e676;
+      --nerv-red: #ff1744;
+      --nerv-text: #ffb84d;
+      --nerv-text-dim: #8a6020;
+      --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+      --font-ui: 'Rajdhani', 'Arial Narrow', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-mono);
+      background: var(--nerv-bg);
+      color: var(--nerv-text);
+      display: flex;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* === CRT SCANLINE OVERLAY (sidebar only) === */
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* === SIDEBAR / CONTROL PANEL === */
+    .sidebar {
+      width: 370px;
+      min-width: 370px;
+      padding: 0;
+      background: var(--nerv-panel);
+      display: flex;
+      flex-direction: column;
+      max-height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-right: 2px solid var(--nerv-border);
+      position: relative;
+      scrollbar-width: thin;
+      scrollbar-color: var(--nerv-dim) var(--nerv-bg);
+    }
+
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-track { background: var(--nerv-bg); }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--nerv-dim); }
+
+    /* === HEADER === */
+    .header {
+      padding: 16px 20px 12px;
+      border-bottom: 2px solid var(--nerv-border);
+      background: linear-gradient(180deg, rgba(255,140,0,0.08) 0%, transparent 100%);
+      position: relative;
+    }
+
+    .header-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--nerv-text-dim);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .header h1 {
+      font-family: var(--font-ui);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--nerv-orange);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      text-shadow: 0 0 20px rgba(255,140,0,0.5), 0 0 40px rgba(255,140,0,0.2);
+      line-height: 1;
+    }
+
+    .header-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .header-line .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--nerv-orange);
+      box-shadow: 0 0 8px var(--nerv-orange);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    .header-line .line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--nerv-border), transparent);
+    }
+
+    .header-line .code {
+      font-size: 8px;
+      color: var(--nerv-text-dim);
+      letter-spacing: 2px;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* === PANEL SECTIONS === */
+    .panel {
+      padding: 12px 20px 14px;
+      border-bottom: 1px solid var(--nerv-border-dim);
+      position: relative;
+      animation: panel-in 0.6s ease-out both;
+    }
+
+    .panel:nth-child(2) { animation-delay: 0.05s; }
+    .panel:nth-child(3) { animation-delay: 0.1s; }
+    .panel:nth-child(4) { animation-delay: 0.15s; }
+    .panel:nth-child(5) { animation-delay: 0.2s; }
+
+    @keyframes panel-in {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--nerv-border-dim);
+    }
+
+    .panel:hover::before {
+      background: var(--nerv-orange);
+      box-shadow: 0 0 8px rgba(255,140,0,0.4);
+    }
+
+    .section-title {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--nerv-orange);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '\25B8';
+      font-size: 8px;
+      color: var(--nerv-amber);
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--nerv-border-dim), transparent);
+    }
+
+    /* === LABELS === */
+    label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--nerv-text-dim);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* === INPUTS === */
+    input[type="text"], select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--nerv-border-dim);
+      border-radius: 0;
+      background: rgba(255,140,0,0.04);
+      color: var(--nerv-text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--nerv-orange);
+      background: rgba(255,140,0,0.08);
+      box-shadow: 0 0 12px rgba(255,140,0,0.15), inset 0 0 12px rgba(255,140,0,0.05);
+    }
+
+    input[type="text"]:hover, select:hover,
+    input[type="number"]:hover {
+      border-color: var(--nerv-dim);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--nerv-border-dim);
+      border-radius: 0;
+      background: rgba(255,140,0,0.04);
+      color: var(--nerv-text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--nerv-orange);
+      background: rgba(255,140,0,0.08);
+      box-shadow: 0 0 12px rgba(255,140,0,0.15), inset 0 0 12px rgba(255,140,0,0.05);
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23ff8c00'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+
+    select option {
+      background: #1a1200;
+      color: var(--nerv-text);
+    }
+
+    input[type="color"] {
+      width: 36px;
+      height: 28px;
+      border: 1px solid var(--nerv-border-dim);
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+      transition: border-color 0.2s;
+    }
+
+    input[type="color"]:hover {
+      border-color: var(--nerv-orange);
+    }
+
+    /* === LAYOUT HELPERS === */
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 8px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > .field { flex: 1; margin-bottom: 8px; }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .color-row:last-child { margin-bottom: 0; }
+
+    .color-row label {
+      margin-bottom: 0;
+      min-width: 40px;
+    }
+
+    .color-row input[type="color"] { flex-shrink: 0; }
+
+    .color-row input[type="text"] {
+      flex: 1;
+      font-size: 11px;
+      padding: 5px 8px;
+    }
+
+    /* === STATUS BAR === */
+    .status-bar {
+      margin-top: auto;
+      padding: 10px 20px;
+      border-top: 1px solid var(--nerv-border-dim);
+      background: rgba(255,140,0,0.03);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--nerv-red);
+      box-shadow: 0 0 6px var(--nerv-red);
+      transition: all 0.3s;
+    }
+
+    .status-bar.connected .status-indicator {
+      background: var(--nerv-green);
+      box-shadow: 0 0 6px var(--nerv-green);
+      animation: pulse-dot 3s ease-in-out infinite;
+    }
+
+    .status {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--nerv-text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .status-bar.connected .status {
+      color: var(--nerv-green);
+    }
+
+    .status-bar.disconnected .status {
+      color: var(--nerv-red);
+    }
+
+    /* === PREVIEW AREA === */
+    .preview {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      position: relative;
+      background: var(--nerv-bg);
+    }
+
+    .preview-frame {
+      position: relative;
+      display: inline-flex;
+      padding: 3px;
+    }
+
+    /* Corner brackets on the preview frame */
+    .preview-frame::before,
+    .preview-frame::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--nerv-border);
+      border-style: solid;
+      border-width: 0;
+      opacity: 0.7;
+    }
+
+    .preview-frame::before {
+      top: -4px;
+      left: -4px;
+      border-top-width: 2px;
+      border-left-width: 2px;
+    }
+
+    .preview-frame::after {
+      bottom: -4px;
+      right: -4px;
+      border-bottom-width: 2px;
+      border-right-width: 2px;
+    }
+
+    .corner-tr, .corner-bl {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--nerv-border);
+      border-style: solid;
+      border-width: 0;
+      opacity: 0.7;
+    }
+
+    .corner-tr {
+      top: -4px;
+      right: -4px;
+      border-top-width: 2px;
+      border-right-width: 2px;
+    }
+
+    .corner-bl {
+      bottom: -4px;
+      left: -4px;
+      border-bottom-width: 2px;
+      border-left-width: 2px;
+    }
+
+    .preview-label-top {
+      position: absolute;
+      top: -20px;
+      left: 28px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--nerv-text-dim);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .preview-label-bottom {
+      position: absolute;
+      bottom: -20px;
+      right: 28px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--nerv-text-dim);
+      letter-spacing: 2px;
+    }
+
+    .preview img {
+      max-width: 100%;
+      max-height: 85vh;
+      display: block;
+    }
+
+    /* === DECORATIVE GRID ON PREVIEW BG === */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--nerv-border-dim) 1px, transparent 1px),
+        linear-gradient(90deg, var(--nerv-border-dim) 1px, transparent 1px);
+      background-size: 80px 80px;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+
+    /* === HEX WATERMARK === */
+    .watermark {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--nerv-text-dim);
+      opacity: 0.4;
+      letter-spacing: 2px;
+      line-height: 1.8;
+      pointer-events: none;
+    }
+
+    /* === ANIMATED BORDER ON SIDEBAR TOP === */
+    .scan-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--nerv-orange), transparent);
+      animation: scan 4s linear infinite;
+      opacity: 0.6;
+      z-index: 10;
+    }
+
+    @keyframes scan {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* === FLICKER ANIMATION FOR HEADER === */
+    @keyframes flicker {
+      0%, 97%, 100% { opacity: 1; }
+      98% { opacity: 0.85; }
+      99% { opacity: 0.95; }
+    }
+
+    .header h1 {
+      animation: flicker 5s infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="scan-line"></div>
+
+    <div class="header">
+      <div class="header-tag">NERV // MAGI System v2.11</div>
+      <h1>EVA TITLE CARD</h1>
+      <div class="header-line">
+        <div class="dot"></div>
+        <div class="line"></div>
+        <div class="code">SYS:ACTIVE</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Text Input</div>
+      <div class="field">
+        <label>Top Text</label>
+        <input type="text" id="topText" value="NEON GENESIS">
+      </div>
+      <div class="field">
+        <label>Mid Text</label>
+        <input type="text" id="midText" value="EVANGELION">
+      </div>
+      <div class="field">
+        <label>Bottom Text</label>
+        <input type="text" id="botText" value="EPISODE">
+      </div>
+      <div class="field">
+        <label>Episode Label</label>
+        <input type="text" id="epText" value="EPISODE:26">
+      </div>
+      <div class="field">
+        <label>Title Text</label>
+        <input type="text" id="titleText" value="Take care of yourself.">
+      </div>
+      <div class="field">
+        <label>Title Alignment</label>
+        <select id="titleAlign">
+          <option value="left">Left</option>
+          <option value="center">Center</option>
+          <option value="right">Right</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Canvas</div>
+      <div class="row">
+        <div class="field">
+          <label>Width (px)</label>
+          <input type="number" id="canvasW" value="1920" min="100" max="3840" step="1">
+        </div>
+        <div class="field">
+          <label>Height (px)</label>
+          <input type="number" id="canvasH" value="1080" min="100" max="2160" step="1">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Color Config</div>
+      <div class="color-row">
+        <label>BG</label>
+        <input type="color" id="bgColorPicker" value="#000000">
+        <input type="text" id="bgColor" value="#000000" maxlength="7">
+      </div>
+      <div class="color-row">
+        <label>Text</label>
+        <input type="color" id="textColorPicker" value="#ffffff">
+        <input type="text" id="textColor" value="#ffffff" maxlength="7">
+      </div>
+      <div class="color-row">
+        <label>Glow</label>
+        <input type="color" id="glowColorPicker" value="#ffa500">
+        <input type="text" id="glowColor" value="#ffa500" maxlength="7">
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Row Position (%)</div>
+      <div class="row">
+        <div class="field">
+          <label>Top</label>
+          <input type="number" id="topYPct" value="6.667" min="0" max="100" step="0.1">
+        </div>
+        <div class="field">
+          <label>Mid</label>
+          <input type="number" id="midYPct" value="21.926" min="0" max="100" step="0.1">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Bottom</label>
+          <input type="number" id="botYPct" value="35.852" min="0" max="100" step="0.1">
+        </div>
+        <div class="field">
+          <label>Episode</label>
+          <input type="number" id="epYPct" value="62.963" min="0" max="100" step="0.1">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Title</label>
+          <input type="number" id="titleYPct" value="78.519" min="0" max="100" step="0.1">
+        </div>
+        <div class="field"></div>
+      </div>
+    </div>
+
+    <div class="status-bar disconnected" id="statusBar">
+      <div class="status-indicator"></div>
+      <div id="status" class="status">Link: Disconnected</div>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="grid-overlay"></div>
+    <div class="preview-frame">
+      <div class="corner-tr"></div>
+      <div class="corner-bl"></div>
+      <div class="preview-label-top">Output Preview</div>
+      <img id="preview" alt="Preview" src="">
+      <div class="preview-label-bottom" id="previewDims">1920 x 1080</div>
+    </div>
+    <div class="watermark">
+      NERV-MAGI:01<br>
+      CASPER&mdash;03<br>
+      BALTHAZAR&mdash;02<br>
+      MELCHIOR&mdash;01
+    </div>
+  </div>
+
+  <script>
+    const fields = [
+      'topText', 'midText', 'botText', 'epText', 'titleText', 'titleAlign',
+      'canvasW', 'canvasH',
+      'bgColor', 'textColor', 'glowColor',
+      'topYPct', 'midYPct', 'botYPct', 'epYPct', 'titleYPct'
+    ];
+    const previewImg = document.getElementById('preview');
+    const statusEl = document.getElementById('status');
+    const statusBar = document.getElementById('statusBar');
+    const previewDims = document.getElementById('previewDims');
+    let ws;
+    let debounceTimer;
+
+    // Sync color pickers with text inputs
+    const colorPairs = [
+      ['bgColorPicker', 'bgColor'],
+      ['textColorPicker', 'textColor'],
+      ['glowColorPicker', 'glowColor'],
+    ];
+    colorPairs.forEach(([pickerId, textId]) => {
+      const picker = document.getElementById(pickerId);
+      const text = document.getElementById(textId);
+      picker.addEventListener('input', () => {
+        text.value = picker.value;
+        debouncedSend();
+      });
+      text.addEventListener('input', () => {
+        if (/^#[0-9a-fA-F]{6}$/.test(text.value)) {
+          picker.value = text.value;
+        }
+        debouncedSend();
+      });
+    });
+
+    // Update dimension readout
+    ['canvasW', 'canvasH'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        previewDims.textContent = document.getElementById('canvasW').value + ' x ' + document.getElementById('canvasH').value;
+      });
+    });
+
+    function connect() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${proto}//${location.host}/ws`);
+
+      ws.onopen = () => {
+        statusEl.textContent = 'Link: Active';
+        statusBar.className = 'status-bar connected';
+        sendUpdate();
+      };
+
+      ws.onmessage = (e) => {
+        previewImg.src = 'data:image/png;base64,' + e.data;
+      };
+
+      ws.onclose = () => {
+        statusEl.textContent = 'Link: Disconnected';
+        statusBar.className = 'status-bar disconnected';
+        setTimeout(connect, 1000);
+      };
+    }
+
+    function sendUpdate() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      const data = {};
+      fields.forEach(id => { data[id] = document.getElementById(id).value; });
+      ws.send(JSON.stringify(data));
+    }
+
+    function debouncedSend() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(sendUpdate, 80);
+    }
+
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', debouncedSend);
+      el.addEventListener('change', debouncedSend);
+    });
+
+    connect();
+  </script>
+</body>
+</html>
